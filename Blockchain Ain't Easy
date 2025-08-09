@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract PersonRegistry {
+    // 1) Struct Implementation
+    struct Person {
+        string name;
+        uint age;
+    }
+    
+    Person[] public people; // 2) Store multiple Person entries
+    
+    address public owner;   // To track the contract creator
+    
+    // 5) Modifier: restrict to owner
+    modifier onlyOwner() {
+        require(msg.sender == owner, "Only the contract creator can add a person");
+        _;
+    }
+    
+    // Set the contract deployer as owner
+    constructor() {
+        owner = msg.sender;
+    }
+    
+    // 3) Add Person function, restricted to owner, age > 18
+    function addPerson(string memory _name, uint _age) public onlyOwner {
+        require(_age > 18, "Person must be over 18");
+        people.push(Person(_name, _age));
+    }
+    
+    // 4) Total Count function
+    function getPersonCount() public view returns (uint) {
+        return people.length;
+    }
+}
